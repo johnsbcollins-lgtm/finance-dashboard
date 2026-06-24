@@ -2,10 +2,12 @@ package com.example.finance_backend;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.util.List;
 
 //holds and manages data
-
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/expenses")
 public class ExpenseController {
@@ -28,8 +30,18 @@ public class ExpenseController {
     //RequestBody is pretty awesome automatically creates expense object from JSON
     @PostMapping
     public Expense postExpense(@RequestBody Expense expense){
-        return expenseService.postExpense(expense.store(), expense.amount());
+        return expenseService.postExpense(expense.getStore(), expense.getAmount());
     }
+    /*
+    @PostMapping("/upload")
+    public ResponseEntity<String> uploadCSV(@RequestParam("file") MultipartFile file){try {
+        expenseService.parseAndSaveCSV(file);
+        return ResponseEntity.ok("CSV uploaded successfully");
+    } catch (Exception e) {
+        return ResponseEntity.status(500).body("Upload failed: " + e.getMessage());
+    }
+    } */
+
 
     //Delete
     //returns 200 status code and "Expense Deleted" if successful

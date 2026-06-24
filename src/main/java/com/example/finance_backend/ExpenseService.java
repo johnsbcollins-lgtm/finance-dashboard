@@ -1,29 +1,55 @@
 package com.example.finance_backend;
-import org.springframework.stereotype.Service;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
-// Does Get, Post, and Delete Requests
+import com.opencsv.CSVReader;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.InputStreamReader;
+import java.util.List;
+
 @Service
 public class ExpenseService {
 
-    //using list as data storage until SQL database is set up
-    private final List<Expense> expenses = new ArrayList<>();
-    private final AtomicLong counter = new AtomicLong();
+    private final ExpenseRepository expenseRepository;
 
-    //GET
-    public List<Expense> getExpenses(){return expenses;}
-
-    //POST
-    public Expense postExpense(String store, double amount){
-        Expense expense = new Expense(counter.incrementAndGet(), store, amount);
-        expenses.add(expense);
-        return expense;
+    public ExpenseService(ExpenseRepository expenseRepository) {
+        this.expenseRepository = expenseRepository;
     }
 
-    //Reminder to myself--lambda expression. resulting function is like a one line for loop
-    public boolean deleteExpense(Long id){
-        return expenses.removeIf(expense -> expense.id().equals(id));
+    public List<Expense> getExpenses() {
+        return expenseRepository.findAll();
+    }
+
+    /*
+    public boolean parseAndSaveCSV(MultipartFile file) throws Exception{
+
+        this.barTracker();
+        CSVReader csvReader = new CSVReader(new InputStreamReader(file.getInputStream()));
+
+        String[] row;
+        csvReader.readNext();
+
+        //gotta add difference between spending and income later
+        while(csvReader.readNext() != null){
+            row = csvReader.readNext();
+            double amount = Math.abs(Double.parseDouble(row[1]));
+
+        }
+
+    } */
+
+    public Expense postExpense(String store, double amount) {
+        Expense expense = new Expense(store, amount);
+        return expenseRepository.save(expense);
+    }
+
+    //changed method because JPA
+    public boolean deleteExpense(Long id) {
+        if (expenseRepository.existsById(id)) {
+            expenseRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }
+
